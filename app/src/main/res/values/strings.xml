@@ -2,4 +2,15 @@
 <resources>
     <string name="app_name">NeWork</string>
     <string name="save">Сохранить</string>
+
+    <string name="posts">Посты</string>
+    <string name="events">События</string>
+    <string name="users">Пользователи</string>
+
+    <string name="like">Поставить отметку «Нравится»</string>
+    <string name="share">Поделиться</string>
+    <string name="post_menu">Меню публикации</string>
+
+    <string name="posts_empty">Публикаций пока нет</string>
+    <string name="add_post">Добавить публикацию</string>
 </resources>
