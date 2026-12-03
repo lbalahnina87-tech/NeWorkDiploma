@@ -2,10 +2,20 @@ package ru.netology.nework.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+val NeWorkPrimary = Color(0xFF6750A4)
+val NeWorkOnPrimary = Color(0xFFFFFFFF)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val NeWorkBackground = Color(0xFFFEF7FF)
+val NeWorkOnBackground = Color(0xFF000000)
+
+val NeWorkInputBackground = Color(0xFFECE6F0)
+
+val NeWorkCardBackground = Color(0xFFFEF7FF)
+val NeWorkTopAppBarBackground = Color(0xFFFEF7FF)
+
+val NeWorkProfileBackground = Color(0xFFFFFFFF)
+
+val NeWorkOutline = Color(0xFFCAC4D0)
+
+val NeWorkIconOnPrimary = Color(0xFFFFFFFF)
+val NeWorkTextPrimary = Color(0xFF000000)
