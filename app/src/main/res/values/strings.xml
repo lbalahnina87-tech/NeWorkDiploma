@@ -13,4 +13,11 @@
 
     <string name="posts_empty">Публикаций пока нет</string>
     <string name="add_post">Добавить публикацию</string>
+
+    <string name="events_empty">Событий пока нет</string>
+    <string name="add_event">Добавить событие</string>
+    <string name="event_menu">Меню события</string>
+    <string name="event_participants">Участники события</string>
+    <string name="event_online">Online</string>
+    <string name="event_offline">Offline</string>
 </resources>

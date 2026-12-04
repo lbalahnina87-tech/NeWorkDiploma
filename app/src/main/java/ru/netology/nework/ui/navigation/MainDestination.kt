@@ -2,41 +2,32 @@ package ru.netology.nework.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.RssFeed
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.RssFeed
 import androidx.compose.ui.graphics.vector.ImageVector
 import ru.netology.nework.R
 
 sealed class MainDestination(
     val route: String,
-    @StringRes val titleRes: Int,
-    val icon: ImageVector
+    @StringRes val labelRes: Int,
+    val icon: ImageVector,
 ) {
-
-    object Posts : MainDestination(
+    data object Posts : MainDestination(
         route = "posts",
-        titleRes = R.string.posts,
-        icon = Icons.Default.RssFeed
+        labelRes = R.string.posts,
+        icon = Icons.Default.RssFeed,
     )
 
-    object Events : MainDestination(
+    data object Events : MainDestination(
         route = "events",
-        titleRes = R.string.events,
-        icon = Icons.Default.Event
+        labelRes = R.string.events,
+        icon = Icons.Default.Event,
     )
 
-    object Users : MainDestination(
+    data object Users : MainDestination(
         route = "users",
-        titleRes = R.string.users,
-        icon = Icons.Default.People
+        labelRes = R.string.users,
+        icon = Icons.Default.People,
     )
-
-    companion object {
-        val bottomBarItems = listOf(
-            Posts,
-            Events,
-            Users
-        )
-    }
 }
