@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NeWork</string>
+    <string name="open_profile">Открыть профиль</string>
     <string name="save">Сохранить</string>
 
     <string name="posts">Посты</string>
@@ -21,4 +22,13 @@
     <string name="event_online">Online</string>
     <string name="event_offline">Offline</string>
     <string name="users_empty">Пользователей пока нет</string>
+
+    <string name="sign_in">Вход</string>
+    <string name="login">Логин</string>
+    <string name="password">Пароль</string>
+    <string name="sign_in_button">Войти</string>
+    <string name="sign_up_button">Зарегистрироваться</string>
+    <string name="show_password">Показать пароль</string>
+    <string name="hide_password">Скрыть пароль</string>
+    <string name="back">Назад</string>
 </resources>

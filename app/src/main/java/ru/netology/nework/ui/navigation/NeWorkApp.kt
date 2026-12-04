@@ -19,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import ru.netology.nework.ui.events.EventListRoute
 import ru.netology.nework.ui.posts.PostListRoute
 import ru.netology.nework.ui.users.UserListRoute
+import ru.netology.nework.ui.components.NeWorkTopAppBar
 
 @Composable
 fun NeWorkApp() {
@@ -34,6 +35,13 @@ fun NeWorkApp() {
     val currentDestination = backStackEntry?.destination
 
     Scaffold(
+        topBar = {
+            NeWorkTopAppBar(
+                onProfileClick = {
+                    // Навигацию подключим позднее
+                },
+            )
+        },
         bottomBar = {
             NavigationBar {
                 destinations.forEach { destination ->
