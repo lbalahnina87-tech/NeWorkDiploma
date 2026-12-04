@@ -20,6 +20,7 @@ import ru.netology.nework.ui.events.EventListRoute
 import ru.netology.nework.ui.posts.PostListRoute
 import ru.netology.nework.ui.users.UserListRoute
 import ru.netology.nework.ui.components.NeWorkTopAppBar
+import ru.netology.nework.ui.auth.SignInRoute
 
 @Composable
 fun NeWorkApp() {
@@ -33,56 +34,65 @@ fun NeWorkApp() {
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val showMainBars = destinations.any { destination ->
+        destination.route == currentDestination?.route
+    }
 
     Scaffold(
         topBar = {
-            NeWorkTopAppBar(
-                onProfileClick = {
-                    // Навигацию подключим позднее
-                },
-            )
+            if (showMainBars) {
+                NeWorkTopAppBar(
+                    onProfileClick = {
+                        navController.navigate(
+                            AuthDestination.SignIn.route,
+                        )
+                    },
+                )
+            }
         },
         bottomBar = {
-            NavigationBar {
-                destinations.forEach { destination ->
-                    val selected = currentDestination
-                        ?.hierarchy
-                        ?.any { navDestination ->
-                            navDestination.route == destination.route
-                        } == true
+            if (showMainBars) {
+                NavigationBar {
+                    destinations.forEach { destination ->
+                        val selected = currentDestination
+                            ?.hierarchy
+                            ?.any { navDestination ->
+                                navDestination.route == destination.route
+                            } == true
 
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = {
-                            navController.navigate(destination.route) {
-                                popUpTo(
-                                    navController.graph
-                                        .findStartDestination()
-                                        .id,
-                                ) {
-                                    saveState = true
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                navController.navigate(destination.route) {
+                                    popUpTo(
+                                        navController.graph
+                                            .findStartDestination()
+                                            .id,
+                                    ) {
+                                        saveState = true
+                                    }
+
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = destination.icon,
-                                contentDescription = stringResource(
-                                    destination.labelRes,
-                                ),
-                            )
-                        },
-                        label = {
-                            Text(
-                                text = stringResource(
-                                    destination.labelRes,
-                                ),
-                            )
-                        },
-                    )
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector = destination.icon,
+                                    contentDescription = stringResource(
+                                        destination.labelRes,
+                                    ),
+                                )
+                            },
+                            label = {
+                                Text(
+                                    text = stringResource(
+                                        destination.labelRes,
+                                    ),
+                                )
+                            },
+                        )
+                    }
                 }
             }
         },
@@ -102,6 +112,20 @@ fun NeWorkApp() {
 
             composable(MainDestination.Users.route) {
                 UserListRoute()
+            }
+
+            composable(AuthDestination.SignIn.route) {
+                SignInRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onSignUpClick = {
+                        // Подключим после создания SignUpScreen.
+                    },
+                    onSignIn = { _, _ ->
+                        // Подключим серверную авторизацию.
+                    },
+                )
             }
         }
     }
