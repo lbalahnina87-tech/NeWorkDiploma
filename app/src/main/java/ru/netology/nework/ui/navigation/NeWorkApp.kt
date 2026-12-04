@@ -18,7 +18,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ru.netology.nework.ui.events.EventListRoute
 import ru.netology.nework.ui.posts.PostListRoute
-import ru.netology.nework.ui.users.UserListScreen
+import ru.netology.nework.ui.users.UserListRoute
 
 @Composable
 fun NeWorkApp() {
@@ -93,7 +93,7 @@ fun NeWorkApp() {
             }
 
             composable(MainDestination.Users.route) {
-                UserListScreen()
+                UserListRoute()
             }
         }
     }

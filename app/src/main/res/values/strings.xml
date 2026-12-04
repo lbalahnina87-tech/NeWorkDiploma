@@ -20,4 +20,5 @@
     <string name="event_participants">Участники события</string>
     <string name="event_online">Online</string>
     <string name="event_offline">Offline</string>
+    <string name="users_empty">Пользователей пока нет</string>
 </resources>
