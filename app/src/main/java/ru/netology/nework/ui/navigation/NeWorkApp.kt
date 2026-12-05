@@ -16,11 +16,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import ru.netology.nework.ui.auth.SignInRoute
+import ru.netology.nework.ui.auth.SignUpRoute
+import ru.netology.nework.ui.components.NeWorkTopAppBar
 import ru.netology.nework.ui.events.EventListRoute
 import ru.netology.nework.ui.posts.PostListRoute
 import ru.netology.nework.ui.users.UserListRoute
-import ru.netology.nework.ui.components.NeWorkTopAppBar
-import ru.netology.nework.ui.auth.SignInRoute
 
 @Composable
 fun NeWorkApp() {
@@ -32,10 +33,17 @@ fun NeWorkApp() {
         MainDestination.Users,
     )
 
-    val backStackEntry by navController.currentBackStackEntryAsState()
+    val backStackEntry by
+    navController.currentBackStackEntryAsState()
+
     val currentDestination = backStackEntry?.destination
+
     val showMainBars = destinations.any { destination ->
-        destination.route == currentDestination?.route
+        currentDestination
+            ?.hierarchy
+            ?.any { navDestination ->
+                navDestination.route == destination.route
+            } == true
     }
 
     Scaffold(
@@ -57,13 +65,16 @@ fun NeWorkApp() {
                         val selected = currentDestination
                             ?.hierarchy
                             ?.any { navDestination ->
-                                navDestination.route == destination.route
+                                navDestination.route ==
+                                        destination.route
                             } == true
 
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
-                                navController.navigate(destination.route) {
+                                navController.navigate(
+                                    destination.route,
+                                ) {
                                     popUpTo(
                                         navController.graph
                                             .findStartDestination()
@@ -79,9 +90,10 @@ fun NeWorkApp() {
                             icon = {
                                 Icon(
                                     imageVector = destination.icon,
-                                    contentDescription = stringResource(
-                                        destination.labelRes,
-                                    ),
+                                    contentDescription =
+                                        stringResource(
+                                            destination.labelRes,
+                                        ),
                                 )
                             },
                             label = {
@@ -120,10 +132,25 @@ fun NeWorkApp() {
                         navController.popBackStack()
                     },
                     onSignUpClick = {
-                        // Подключим после создания SignUpScreen.
+                        navController.navigate(
+                            AuthDestination.SignUp.route,
+                        )
                     },
                     onSignIn = { _, _ ->
-                        // Подключим серверную авторизацию.
+                        // Серверную авторизацию подключим позднее.
+                    },
+                )
+            }
+
+            composable(AuthDestination.SignUp.route) {
+                SignUpRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onSignUp = { _, _, _ ->
+                        // Пока возвращаемся на экран входа.
+                        // Настоящую регистрацию добавим с Retrofit.
+                        navController.popBackStack()
                     },
                 )
             }

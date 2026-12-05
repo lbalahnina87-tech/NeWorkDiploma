@@ -31,4 +31,11 @@
     <string name="show_password">Показать пароль</string>
     <string name="hide_password">Скрыть пароль</string>
     <string name="back">Назад</string>
+
+    <string name="registration">Регистрация</string>
+    <string name="name">Имя</string>
+    <string name="repeat_password">Повторите пароль</string>
+    <string name="create_account">Создать аккаунт</string>
+    <string name="required_field">Заполните поле</string>
+    <string name="passwords_do_not_match">Пароли не совпадают</string>
 </resources>
