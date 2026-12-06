@@ -22,10 +22,15 @@ import ru.netology.nework.ui.components.NeWorkTopAppBar
 import ru.netology.nework.ui.events.EventListRoute
 import ru.netology.nework.ui.posts.PostListRoute
 import ru.netology.nework.ui.users.UserListRoute
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.netology.nework.data.repository.AuthRepository
 
 @Composable
 fun NeWorkApp() {
     val navController = rememberNavController()
+
+    val authToken by AuthRepository.authToken.collectAsStateWithLifecycle()
+    val isAuthenticated = authToken != null
 
     val destinations = listOf(
         MainDestination.Posts,
@@ -50,10 +55,12 @@ fun NeWorkApp() {
         topBar = {
             if (showMainBars) {
                 NeWorkTopAppBar(
+                    isAuthenticated = isAuthenticated,
                     onProfileClick = {
-                        navController.navigate(
-                            AuthDestination.SignIn.route,
-                        )
+                        navController.navigate(AuthDestination.SignIn.route)
+                    },
+                    onSignOutClick = {
+                        AuthRepository.signOut()
                     },
                 )
             }
@@ -136,8 +143,18 @@ fun NeWorkApp() {
                             AuthDestination.SignUp.route,
                         )
                     },
-                    onSignIn = { _, _ ->
-                        // Серверную авторизацию подключим позднее.
+                    onSignInSuccess = {
+                        navController.navigate(
+                            MainDestination.Posts.route,
+                        ) {
+                            popUpTo(
+                                AuthDestination.SignIn.route,
+                            ) {
+                                inclusive = true
+                            }
+
+                            launchSingleTop = true
+                        }
                     },
                 )
             }
@@ -147,10 +164,18 @@ fun NeWorkApp() {
                     onBackClick = {
                         navController.popBackStack()
                     },
-                    onSignUp = { _, _, _ ->
-                        // Пока возвращаемся на экран входа.
-                        // Настоящую регистрацию добавим с Retrofit.
-                        navController.popBackStack()
+                    onSignUpSuccess = {
+                        navController.navigate(
+                            MainDestination.Posts.route,
+                        ) {
+                            popUpTo(
+                                AuthDestination.SignIn.route,
+                            ) {
+                                inclusive = true
+                            }
+
+                            launchSingleTop = true
+                        }
                     },
                 )
             }

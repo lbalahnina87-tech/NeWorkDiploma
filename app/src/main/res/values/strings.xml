@@ -3,6 +3,7 @@
     <string name="app_name">NeWork</string>
     <string name="open_profile">Открыть профиль</string>
     <string name="save">Сохранить</string>
+    <string name="sign_out">Выйти</string>
 
     <string name="posts">Посты</string>
     <string name="events">События</string>
@@ -38,4 +39,9 @@
     <string name="create_account">Создать аккаунт</string>
     <string name="required_field">Заполните поле</string>
     <string name="passwords_do_not_match">Пароли не совпадают</string>
+
+    <string name="invalid_credentials">Неправильный логин или пароль</string>
+    <string name="user_already_registered">Пользователь с таким логином уже зарегистрирован</string>
+    <string name="network_error">Нет соединения с сервером</string>
+    <string name="server_error">Произошла ошибка сервера</string>
 </resources>

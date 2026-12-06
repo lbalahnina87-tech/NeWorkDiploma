@@ -1,21 +1,33 @@
 package ru.netology.nework.ui.auth
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun SignUpRoute(
     onBackClick: () -> Unit,
-    onSignUp: (
-        name: String,
-        login: String,
-        password: String,
-    ) -> Unit,
+    onSignUpSuccess: () -> Unit,
     viewModel: SignUpViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    LaunchedEffect(state.errorMessageRes) {
+        state.errorMessageRes?.let { messageRes ->
+            Toast.makeText(
+                context,
+                messageRes,
+                Toast.LENGTH_LONG,
+            ).show()
+
+            viewModel.consumeError()
+        }
+    }
 
     SignUpScreen(
         state = state,
@@ -30,13 +42,9 @@ fun SignUpRoute(
             viewModel::onRepeatPasswordVisibilityChange,
         onBackClick = onBackClick,
         onSignUpClick = {
-            if (viewModel.validate()) {
-                onSignUp(
-                    state.name.trim(),
-                    state.login.trim(),
-                    state.password,
-                )
-            }
+            viewModel.signUp(
+                onSuccess = onSignUpSuccess,
+            )
         },
     )
 }

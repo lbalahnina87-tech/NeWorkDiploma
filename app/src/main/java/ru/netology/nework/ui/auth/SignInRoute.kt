@@ -1,30 +1,47 @@
 package ru.netology.nework.ui.auth
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun SignInRoute(
     onBackClick: () -> Unit,
     onSignUpClick: () -> Unit,
-    onSignIn: (login: String, password: String) -> Unit,
+    onSignInSuccess: () -> Unit,
     viewModel: SignInViewModel = viewModel(),
 ) {
-    val state = viewModel.state.collectAsState().value
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    LaunchedEffect(state.errorMessageRes) {
+        state.errorMessageRes?.let { messageRes ->
+            Toast.makeText(
+                context,
+                messageRes,
+                Toast.LENGTH_LONG,
+            ).show()
+
+            viewModel.consumeError()
+        }
+    }
 
     SignInScreen(
         state = state,
-        onLoginChange = viewModel::updateLogin,
-        onPasswordChange = viewModel::updatePassword,
-        onPasswordVisibilityClick = viewModel::togglePasswordVisibility,
+        onLoginChange = viewModel::onLoginChange,
+        onPasswordChange = viewModel::onPasswordChange,
+        onPasswordVisibilityClick =
+            viewModel::onPasswordVisibilityChange,
+        onBackClick = onBackClick,
+        onSignUpClick = onSignUpClick,
         onSignInClick = {
-            onSignIn(
-                state.login,
-                state.password,
+            viewModel.signIn(
+                onSuccess = onSignInSuccess,
             )
         },
-        onSignUpClick = onSignUpClick,
-        onBackClick = onBackClick,
     )
 }
