@@ -1,75 +1,127 @@
 package ru.netology.nework.ui.posts
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import ru.netology.nework.domain.model.Post
+import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import ru.netology.nework.R
+import ru.netology.nework.data.repository.PostRepository
 
-class PostViewModel : ViewModel() {
+@HiltViewModel
+class PostViewModel @Inject constructor(
+    private val postRepository: PostRepository,
+) : ViewModel() {
 
-    private val _state = MutableStateFlow(
-        PostListUiState(
-            posts = initialPosts,
-        ),
-    )
-
+    private val _state = MutableStateFlow(PostListUiState())
     val state: StateFlow<PostListUiState> = _state.asStateFlow()
 
-    fun toggleLike(postId: Long) {
-        _state.update { currentState ->
-            currentState.copy(
-                posts = currentState.posts.map { post ->
-                    if (post.id == postId) {
-                        val newLikedByMe = !post.likedByMe
+    private val pendingLikePostIds = mutableSetOf<Long>()
 
-                        post.copy(
-                            likedByMe = newLikedByMe,
-                            likes = if (newLikedByMe) {
-                                post.likes + 1
-                            } else {
-                                (post.likes - 1).coerceAtLeast(0)
-                            },
-                        )
-                    } else {
-                        post
-                    }
-                },
-            )
+    init {
+        loadPosts()
+    }
+
+    fun loadPosts() {
+        if (_state.value.isLoading) {
+            return
+        }
+
+        viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    isLoading = true,
+                    errorMessageRes = null,
+                )
+            }
+
+            try {
+                val posts = postRepository.getPosts()
+
+                _state.update {
+                    it.copy(posts = posts)
+                }
+            } catch (_: IOException) {
+                _state.update {
+                    it.copy(
+                        errorMessageRes = R.string.network_error,
+                    )
+                }
+            } catch (_: HttpException) {
+                _state.update {
+                    it.copy(
+                        errorMessageRes = R.string.server_error,
+                    )
+                }
+            } finally {
+                _state.update {
+                    it.copy(isLoading = false)
+                }
+            }
         }
     }
 
-    private companion object {
+    fun toggleLike(postId: Long) {
+        val post = _state.value.posts
+            .firstOrNull { it.id == postId }
+            ?: return
 
-        val initialPosts = listOf(
-            Post(
-                id = 1,
-                author = "Leo Lipshutz",
-                published = "21.02.22 14:23",
-                content = "Шляпа — это головной убор, который носили в Древней Греции. " +
-                        "В наше время шляпы носят для защиты от солнца или просто для красоты.",
-                likedByMe = true,
-                likes = 1500,
-            ),
-            Post(
-                id = 2,
-                author = "Lydia Westervelt",
-                published = "11.05.22 11:21",
-                content = "Слушайте, а как вы относитесь к тому, чтобы собраться большой " +
-                        "компанией и поиграть в настольные игры?",
-                likedByMe = false,
-                likes = 2,
-            ),
-            Post(
-                id = 3,
-                author = "Kaylynn Mango",
-                published = "19.06.22 08:59",
-                content = "Дайвинг — это увлекательный вид спорта и отдыха, который " +
-                        "позволяет погрузиться под воду и увидеть удивительный подводный мир.",
-                likedByMe = false,
-                likes = 0,
-            ),
-        )
+        // Защита от нескольких быстрых нажатий.
+        if (!pendingLikePostIds.add(postId)) {
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                val updatedPost = if (post.likedByMe) {
+                    postRepository.unlikePost(postId)
+                } else {
+                    postRepository.likePost(postId)
+                }
+
+                _state.update { currentState ->
+                    currentState.copy(
+                        posts = currentState.posts.map { currentPost ->
+                            if (currentPost.id == updatedPost.id) {
+                                updatedPost
+                            } else {
+                                currentPost
+                            }
+                        },
+                    )
+                }
+            } catch (exception: HttpException) {
+                val messageRes = if (exception.code() == 401) {
+                    R.string.sign_in_to_like
+                } else {
+                    R.string.like_update_error
+                }
+
+                _state.update {
+                    it.copy(actionErrorMessageRes = messageRes)
+                }
+            } catch (_: IOException) {
+                _state.update {
+                    it.copy(
+                        actionErrorMessageRes =
+                            R.string.like_update_error,
+                    )
+                }
+            } finally {
+                pendingLikePostIds.remove(postId)
+            }
+        }
+    }
+
+    fun consumeActionError() {
+        _state.update {
+            it.copy(actionErrorMessageRes = null)
+        }
     }
 }

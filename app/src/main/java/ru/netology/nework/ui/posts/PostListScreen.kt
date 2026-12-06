@@ -3,6 +3,7 @@ package ru.netology.nework.ui.posts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -10,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -31,50 +34,99 @@ fun PostListScreen(
     onShareClick: (Long) -> Unit,
     onMenuClick: (Long) -> Unit,
     onAddClick: () -> Unit,
+    onRetryClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val errorMessageRes = state.errorMessageRes
+
     Box(
         modifier = modifier.fillMaxSize(),
     ) {
-        if (state.posts.isEmpty()) {
-            Text(
-                text = stringResource(R.string.posts_empty),
-                modifier = Modifier.align(Alignment.Center),
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = 8.dp,
-                    top = 8.dp,
-                    end = 8.dp,
-                    bottom = 88.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(
-                    items = state.posts,
-                    key = { post -> post.id },
-                ) { post ->
-                    PostCard(
-                        author = post.author,
-                        published = post.published,
-                        content = post.content,
-                        likedByMe = post.likedByMe,
-                        likes = post.likes,
-                        onLikeClick = {
-                            onLikeClick(post.id)
-                        },
-                        onShareClick = {
-                            onShareClick(post.id)
-                        },
-                        onMenuClick = {
-                            onMenuClick(post.id)
-                        },
-                        modifier = Modifier.clickable {
-                            onPostClick(post.id)
-                        },
+        when {
+            state.isLoading && state.posts.isEmpty() -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(
+                        Alignment.Center,
+                    ),
+                )
+            }
+
+            errorMessageRes != null &&
+                    state.posts.isEmpty() -> {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(24.dp),
+                    horizontalAlignment =
+                        Alignment.CenterHorizontally,
+                    verticalArrangement =
+                        Arrangement.spacedBy(16.dp),
+                ) {
+                    Text(
+                        text = stringResource(
+                            errorMessageRes,
+                        ),
                     )
+
+                    Button(
+                        onClick = onRetryClick,
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.retry,
+                            ),
+                        )
+                    }
+                }
+            }
+
+            state.posts.isEmpty() -> {
+                Text(
+                    text = stringResource(
+                        R.string.posts_empty,
+                    ),
+                    modifier = Modifier.align(
+                        Alignment.Center,
+                    ),
+                )
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 8.dp,
+                        top = 8.dp,
+                        end = 8.dp,
+                        bottom = 88.dp,
+                    ),
+                    verticalArrangement =
+                        Arrangement.spacedBy(8.dp),
+                ) {
+                    items(
+                        items = state.posts,
+                        key = { post -> post.id },
+                    ) { post ->
+                        PostCard(
+                            author = post.author,
+                            published = post.published,
+                            content = post.content,
+                            likedByMe = post.likedByMe,
+                            likes = post.likes,
+                            onLikeClick = {
+                                onLikeClick(post.id)
+                            },
+                            onShareClick = {
+                                onShareClick(post.id)
+                            },
+                            onMenuClick = {
+                                onMenuClick(post.id)
+                            },
+                            modifier = Modifier.clickable {
+                                onPostClick(post.id)
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -87,7 +139,9 @@ fun PostListScreen(
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
-                contentDescription = stringResource(R.string.add_post),
+                contentDescription = stringResource(
+                    R.string.add_post,
+                ),
             )
         }
     }
@@ -97,29 +151,22 @@ private val previewPosts = listOf(
     Post(
         id = 1,
         author = "Leo Lipshutz",
-        published = "21.02.22 14:23",
-        content = "Шляпа — это головной убор, который носили в Древней Греции. " +
-                "В наше время шляпы носят для защиты от солнца или просто для красоты.",
+        published = "21.02.2022 14:23",
+        content = "Шляпа — это головной убор, который носили " +
+                "в Древней Греции. В наше время шляпы носят " +
+                "для защиты от солнца или просто для красоты.",
         likedByMe = true,
         likes = 1500,
     ),
     Post(
         id = 2,
         author = "Lydia Westervelt",
-        published = "11.05.22 11:21",
-        content = "Слушайте, а как вы относитесь к тому, чтобы собраться большой компанией " +
-                "и поиграть в настольные игры?",
+        published = "11.05.2022 11:21",
+        content = "Слушайте, а как вы относитесь к тому, " +
+                "чтобы собраться большой компанией и поиграть " +
+                "в настольные игры?",
         likedByMe = false,
         likes = 2,
-    ),
-    Post(
-        id = 3,
-        author = "Kaylynn Mango",
-        published = "19.06.22 08:59",
-        content = "Дайвинг — это увлекательный вид спорта и отдыха, который позволяет " +
-                "погрузиться под воду и увидеть удивительный подводный мир.",
-        likedByMe = false,
-        likes = 0,
     ),
 )
 
@@ -140,6 +187,7 @@ private fun PostListScreenPreview() {
             onShareClick = {},
             onMenuClick = {},
             onAddClick = {},
+            onRetryClick = {},
         )
     }
 }

@@ -10,26 +10,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import ru.netology.nework.ui.auth.AuthViewModel
 import ru.netology.nework.ui.auth.SignInRoute
 import ru.netology.nework.ui.auth.SignUpRoute
 import ru.netology.nework.ui.components.NeWorkTopAppBar
 import ru.netology.nework.ui.events.EventListRoute
 import ru.netology.nework.ui.posts.PostListRoute
 import ru.netology.nework.ui.users.UserListRoute
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ru.netology.nework.data.repository.AuthRepository
 
 @Composable
-fun NeWorkApp() {
+fun NeWorkApp(
+    authViewModel: AuthViewModel = hiltViewModel(),
+) {
     val navController = rememberNavController()
 
-    val authToken by AuthRepository.authToken.collectAsStateWithLifecycle()
+    val authToken by
+    authViewModel.authToken.collectAsStateWithLifecycle()
+
     val isAuthenticated = authToken != null
 
     val destinations = listOf(
@@ -57,10 +62,12 @@ fun NeWorkApp() {
                 NeWorkTopAppBar(
                     isAuthenticated = isAuthenticated,
                     onProfileClick = {
-                        navController.navigate(AuthDestination.SignIn.route)
+                        navController.navigate(
+                            AuthDestination.SignIn.route,
+                        )
                     },
                     onSignOutClick = {
-                        AuthRepository.signOut()
+                        authViewModel.signOut()
                     },
                 )
             }

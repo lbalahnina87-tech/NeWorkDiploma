@@ -1,21 +1,23 @@
 package ru.netology.nework.data.repository
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import ru.netology.nework.data.local.AuthTokenStorage
-import ru.netology.nework.data.remote.ApiClient
+import ru.netology.nework.data.remote.AuthApi
 import ru.netology.nework.data.remote.AuthTokenDto
 
-object AuthRepository {
+@Singleton
+class AuthRepository @Inject constructor(
+    private val api: AuthApi,
+) {
 
-    private val api = ApiClient.authApi
+    private val _authToken = MutableStateFlow(
+        AuthTokenStorage.get(),
+    )
 
-    private val _authToken = MutableStateFlow<AuthTokenDto?>(null)
     val authToken = _authToken.asStateFlow()
-
-    fun restoreSession() {
-        _authToken.value = AuthTokenStorage.get()
-    }
 
     suspend fun signIn(
         login: String,

@@ -1,8 +1,12 @@
 package ru.netology.nework.ui.posts
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun PostListRoute(
@@ -10,9 +14,22 @@ fun PostListRoute(
     onAddClick: () -> Unit = {},
     onShareClick: (Long) -> Unit = {},
     onMenuClick: (Long) -> Unit = {},
-    viewModel: PostViewModel = viewModel(),
+    viewModel: PostViewModel = hiltViewModel(),
 ) {
-    val state = viewModel.state.collectAsState().value
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    LaunchedEffect(state.actionErrorMessageRes) {
+        state.actionErrorMessageRes?.let { messageRes ->
+            Toast.makeText(
+                context,
+                messageRes,
+                Toast.LENGTH_LONG,
+            ).show()
+
+            viewModel.consumeActionError()
+        }
+    }
 
     PostListScreen(
         state = state,
@@ -21,5 +38,6 @@ fun PostListRoute(
         onShareClick = onShareClick,
         onMenuClick = onMenuClick,
         onAddClick = onAddClick,
+        onRetryClick = viewModel::loadPosts,
     )
 }

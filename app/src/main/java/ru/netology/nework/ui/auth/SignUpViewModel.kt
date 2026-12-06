@@ -2,7 +2,9 @@ package ru.netology.nework.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -11,7 +13,10 @@ import retrofit2.HttpException
 import ru.netology.nework.R
 import ru.netology.nework.data.repository.AuthRepository
 
-class SignUpViewModel : ViewModel() {
+@HiltViewModel
+class SignUpViewModel @Inject constructor(
+    private val authRepository: AuthRepository,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SignUpUiState())
     val uiState = _uiState.asStateFlow()
@@ -58,7 +63,9 @@ class SignUpViewModel : ViewModel() {
 
     fun onPasswordVisibilityChange() {
         _uiState.update {
-            it.copy(passwordVisible = !it.passwordVisible)
+            it.copy(
+                passwordVisible = !it.passwordVisible,
+            )
         }
     }
 
@@ -96,7 +103,7 @@ class SignUpViewModel : ViewModel() {
             }
 
             try {
-                AuthRepository.signUp(
+                authRepository.signUp(
                     name = currentState.name.trim(),
                     login = currentState.login.trim(),
                     password = currentState.password,

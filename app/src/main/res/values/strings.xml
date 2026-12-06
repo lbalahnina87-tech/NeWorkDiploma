@@ -44,4 +44,10 @@
     <string name="user_already_registered">Пользователь с таким логином уже зарегистрирован</string>
     <string name="network_error">Нет соединения с сервером</string>
     <string name="server_error">Произошла ошибка сервера</string>
+
+    <string name="posts_load_error">Не удалось загрузить публикации</string>
+    <string name="retry">Повторить</string>
+
+    <string name="sign_in_to_like">Чтобы поставить лайк, войдите в аккаунт</string>
+    <string name="like_update_error">Не удалось изменить отметку «Нравится»</string>
 </resources>
