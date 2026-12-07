@@ -50,4 +50,23 @@
 
     <string name="sign_in_to_like">Чтобы поставить лайк, войдите в аккаунт</string>
     <string name="like_update_error">Не удалось изменить отметку «Нравится»</string>
+
+    <string name="new_post">Новая публикация</string>
+    <string name="post_content_hint">Введите текст публикации</string>
+    <string name="post_content_required">Введите текст публикации</string>
+    <string name="post_save_error">Не удалось сохранить публикацию</string>
+    <string name="sign_in_required">Для создания публикации войдите в аккаунт</string>
+
+    <string name="post_delete_error">Не удалось удалить публикацию</string>
+
+    <string name="delete_post">Удалить</string>
+    <string name="delete_post_title">Удалить публикацию?</string>
+    <string name="delete_post_message">Это действие нельзя отменить.</string>
+    <string name="cancel">Отмена</string>
+
+    <string name="post_load_error">Не удалось загрузить публикацию</string>
+    <string name="edit_post">Редактировать публикацию</string>
+    <string name="edit">Редактировать</string>
+
+    <string name="share_post">Поделиться публикацией</string>
 </resources>

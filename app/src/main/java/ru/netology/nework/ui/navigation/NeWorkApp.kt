@@ -23,8 +23,11 @@ import ru.netology.nework.ui.auth.SignInRoute
 import ru.netology.nework.ui.auth.SignUpRoute
 import ru.netology.nework.ui.components.NeWorkTopAppBar
 import ru.netology.nework.ui.events.EventListRoute
+import ru.netology.nework.ui.posts.PostEditRoute
 import ru.netology.nework.ui.posts.PostListRoute
 import ru.netology.nework.ui.users.UserListRoute
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 
 @Composable
 fun NeWorkApp(
@@ -63,7 +66,7 @@ fun NeWorkApp(
                     isAuthenticated = isAuthenticated,
                     onProfileClick = {
                         navController.navigate(
-                            AuthDestination.SignIn.route,
+                            PostDestination.editorRoute(),
                         )
                     },
                     onSignOutClick = {
@@ -129,7 +132,24 @@ fun NeWorkApp(
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(MainDestination.Posts.route) {
-                PostListRoute()
+                PostListRoute(
+                    onAddClick = {
+                        if (isAuthenticated) {
+                            navController.navigate(
+                                PostDestination.editorRoute(),
+                            )
+                        } else {
+                            navController.navigate(
+                                AuthDestination.SignIn.route,
+                            )
+                        }
+                    },
+                    onEditClick = { postId ->
+                        navController.navigate(
+                            PostDestination.editorRoute(postId),
+                        )
+                    },
+                )
             }
 
             composable(MainDestination.Events.route) {
@@ -138,6 +158,29 @@ fun NeWorkApp(
 
             composable(MainDestination.Users.route) {
                 UserListRoute()
+            }
+
+            composable(
+                route = PostDestination.EditorRoute,
+                arguments = listOf(
+                    navArgument(PostDestination.PostIdArg) {
+                        type = NavType.LongType
+                    },
+                ),
+            ) { backStackEntry ->
+                val postId = backStackEntry.arguments
+                    ?.getLong(PostDestination.PostIdArg)
+                    ?: 0L
+
+                PostEditRoute(
+                    postId = postId,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onPostSaved = {
+                        navController.popBackStack()
+                    },
+                )
             }
 
             composable(AuthDestination.SignIn.route) {

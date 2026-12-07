@@ -14,15 +14,23 @@ import ru.netology.nework.ui.theme.NeWorkTheme
 
 @Composable
 fun SaveIconButton(
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    enabled: Boolean = true,
 ) {
     IconButton(
-        onClick = onClick
+        onClick = onClick,
+        enabled = enabled,
     ) {
         Icon(
             imageVector = Icons.Default.Check,
             contentDescription = stringResource(R.string.save),
-            tint = MaterialTheme.colorScheme.primary
+            tint = if (enabled) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface.copy(
+                    alpha = 0.38f,
+                )
+            },
         )
     }
 }
@@ -33,7 +41,7 @@ private fun SaveIconButtonPreview() {
     NeWorkTheme {
         Surface {
             SaveIconButton(
-                onClick = {}
+                onClick = {},
             )
         }
     }

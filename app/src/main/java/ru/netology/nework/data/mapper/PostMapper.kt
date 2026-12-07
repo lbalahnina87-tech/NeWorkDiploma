@@ -11,6 +11,7 @@ fun PostDto.toDomain(): Post {
         content = content,
         likedByMe = likedByMe,
         likes = likeOwnerIds.size,
+        ownedByMe = ownedByMe,
     )
 }
 

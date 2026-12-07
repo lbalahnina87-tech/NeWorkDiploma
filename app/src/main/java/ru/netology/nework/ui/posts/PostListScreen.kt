@@ -32,7 +32,8 @@ fun PostListScreen(
     onPostClick: (Long) -> Unit,
     onLikeClick: (Long) -> Unit,
     onShareClick: (Long) -> Unit,
-    onMenuClick: (Long) -> Unit,
+    onEditClick: (Long) -> Unit,
+    onDeleteClick: (Long) -> Unit,
     onAddClick: () -> Unit,
     onRetryClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -113,14 +114,18 @@ fun PostListScreen(
                             content = post.content,
                             likedByMe = post.likedByMe,
                             likes = post.likes,
+                            ownedByMe = post.ownedByMe,
                             onLikeClick = {
                                 onLikeClick(post.id)
                             },
                             onShareClick = {
                                 onShareClick(post.id)
                             },
-                            onMenuClick = {
-                                onMenuClick(post.id)
+                            onEditClick = {
+                                onEditClick(post.id)
+                            },
+                            onDeleteClick = {
+                                onDeleteClick(post.id)
                             },
                             modifier = Modifier.clickable {
                                 onPostClick(post.id)
@@ -185,7 +190,8 @@ private fun PostListScreenPreview() {
             onPostClick = {},
             onLikeClick = {},
             onShareClick = {},
-            onMenuClick = {},
+            onEditClick = {},
+            onDeleteClick = {},
             onAddClick = {},
             onRetryClick = {},
         )

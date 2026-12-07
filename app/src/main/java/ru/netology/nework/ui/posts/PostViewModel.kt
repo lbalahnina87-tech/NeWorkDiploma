@@ -24,9 +24,7 @@ class PostViewModel @Inject constructor(
 
     private val pendingLikePostIds = mutableSetOf<Long>()
 
-    init {
-        loadPosts()
-    }
+
 
     fun loadPosts() {
         if (_state.value.isLoading) {
@@ -118,7 +116,46 @@ class PostViewModel @Inject constructor(
             }
         }
     }
+    fun deletePost(postId: Long) {
+        val post = _state.value.posts
+            .firstOrNull { it.id == postId }
+            ?: return
 
+        if (!post.ownedByMe) {
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                postRepository.deletePost(postId)
+
+                _state.update { currentState ->
+                    currentState.copy(
+                        posts = currentState.posts.filter { currentPost ->
+                            currentPost.id != postId
+                        },
+                    )
+                }
+            } catch (exception: HttpException) {
+                val messageRes = if (exception.code() == 401) {
+                    R.string.sign_in_required
+                } else {
+                    R.string.post_delete_error
+                }
+
+                _state.update {
+                    it.copy(actionErrorMessageRes = messageRes)
+                }
+            } catch (_: IOException) {
+                _state.update {
+                    it.copy(
+                        actionErrorMessageRes =
+                            R.string.post_delete_error,
+                    )
+                }
+            }
+        }
+    }
     fun consumeActionError() {
         _state.update {
             it.copy(actionErrorMessageRes = null)
