@@ -139,7 +139,48 @@ class EventViewModel @Inject constructor(
             }
         }
     }
+    fun deleteEvent(eventId: Long) {
+        val event = findEvent(eventId) ?: return
 
+        if (!event.ownedByMe) {
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                eventRepository.deleteEvent(eventId)
+
+                _state.update { currentState ->
+                    currentState.copy(
+                        events = currentState.events.filter {
+                                currentEvent ->
+                            currentEvent.id != eventId
+                        },
+                    )
+                }
+            } catch (exception: HttpException) {
+                val messageRes =
+                    if (exception.code() == 401) {
+                        R.string.event_sign_in_required
+                    } else {
+                        R.string.event_delete_error
+                    }
+
+                _state.update {
+                    it.copy(
+                        actionErrorMessageRes = messageRes,
+                    )
+                }
+            } catch (_: IOException) {
+                _state.update {
+                    it.copy(
+                        actionErrorMessageRes =
+                            R.string.network_error,
+                    )
+                }
+            }
+        }
+    }
     fun consumeActionError() {
         _state.update {
             it.copy(actionErrorMessageRes = null)

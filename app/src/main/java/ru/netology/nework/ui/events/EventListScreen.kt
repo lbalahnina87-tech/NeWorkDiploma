@@ -34,7 +34,8 @@ fun EventListScreen(
     onLikeClick: (Long) -> Unit = {},
     onShareClick: (Long) -> Unit = {},
     onParticipantsClick: (Long) -> Unit = {},
-    onMenuClick: (Long) -> Unit = {},
+    onEditClick: (Long) -> Unit = {},
+    onDeleteClick: (Long) -> Unit = {},
     onLinkClick: (String) -> Unit = {},
     onAddClick: () -> Unit = {},
     onRetryClick: () -> Unit = {},
@@ -103,6 +104,7 @@ fun EventListScreen(
                             likes = event.likes,
                             participants = event.participants,
                             participatedByMe = event.participatedByMe,
+                            ownedByMe = event.ownedByMe,
                             onLikeClick = {
                                 onLikeClick(event.id)
                             },
@@ -112,8 +114,11 @@ fun EventListScreen(
                             onParticipantsClick = {
                                 onParticipantsClick(event.id)
                             },
-                            onMenuClick = {
-                                onMenuClick(event.id)
+                            onEditClick = {
+                                onEditClick(event.id)
+                            },
+                            onDeleteClick = {
+                                onDeleteClick(event.id)
                             },
                             onLinkClick = onLinkClick,
                             modifier = Modifier.clickable {

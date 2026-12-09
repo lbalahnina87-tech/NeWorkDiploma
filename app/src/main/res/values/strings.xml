@@ -74,4 +74,39 @@
     <string name="edit">Редактировать</string>
 
     <string name="share_post">Поделиться публикацией</string>
+
+    <string name="event_load_error">Не удалось загрузить событие</string>
+    <string name="event_save_error">Не удалось сохранить событие</string>
+    <string name="event_sign_in_required">Для работы с событиями войдите в аккаунт</string>
+
+    <string name="new_event">Новое событие</string>
+    <string name="edit_event">Редактировать событие</string>
+
+    <string name="event_content">Описание события</string>
+    <string name="event_content_hint">Введите описание события</string>
+    <string name="event_content_required">Введите описание события</string>
+
+    <string name="event_format">Формат события</string>
+
+    <string name="event_date">Дата</string>
+    <string name="event_date_hint">ДД.ММ.ГГГГ</string>
+    <string name="event_date_error">Введите дату в формате ДД.ММ.ГГГГ</string>
+
+    <string name="event_time">Время</string>
+    <string name="event_time_hint">ЧЧ:ММ</string>
+    <string name="event_time_error">Введите время в формате ЧЧ:ММ</string>
+
+    <string name="event_link">Ссылка</string>
+    <string name="event_link_hint">Необязательно</string>
+
+    <string name="event_delete_error">Не удалось удалить событие</string>
+    <string name="delete_event">Удалить</string>
+    <string name="delete_event_title">Удалить событие?</string>
+    <string name="delete_event_message">Это действие нельзя отменить.</string>
+
+    <string name="event_details">Событие</string>
+    <string name="event_not_found">Событие не найдено</string>
+
+    <string name="post_details">Публикация</string>
+    <string name="post_not_found">Публикация не найдена</string>
 </resources>

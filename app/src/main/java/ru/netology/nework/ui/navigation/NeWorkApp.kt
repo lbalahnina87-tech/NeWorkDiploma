@@ -14,20 +14,23 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import ru.netology.nework.ui.auth.AuthViewModel
 import ru.netology.nework.ui.auth.SignInRoute
 import ru.netology.nework.ui.auth.SignUpRoute
 import ru.netology.nework.ui.components.NeWorkTopAppBar
+import ru.netology.nework.ui.events.EventEditRoute
 import ru.netology.nework.ui.events.EventListRoute
 import ru.netology.nework.ui.posts.PostEditRoute
 import ru.netology.nework.ui.posts.PostListRoute
 import ru.netology.nework.ui.users.UserListRoute
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
+import ru.netology.nework.ui.events.EventDetailsRoute
+import ru.netology.nework.ui.posts.PostDetailsRoute
 
 @Composable
 fun NeWorkApp(
@@ -49,7 +52,8 @@ fun NeWorkApp(
     val backStackEntry by
     navController.currentBackStackEntryAsState()
 
-    val currentDestination = backStackEntry?.destination
+    val currentDestination =
+        backStackEntry?.destination
 
     val showMainBars = destinations.any { destination ->
         currentDestination
@@ -79,12 +83,13 @@ fun NeWorkApp(
             if (showMainBars) {
                 NavigationBar {
                     destinations.forEach { destination ->
-                        val selected = currentDestination
-                            ?.hierarchy
-                            ?.any { navDestination ->
-                                navDestination.route ==
-                                        destination.route
-                            } == true
+                        val selected =
+                            currentDestination
+                                ?.hierarchy
+                                ?.any { navDestination ->
+                                    navDestination.route ==
+                                            destination.route
+                                } == true
 
                         NavigationBarItem(
                             selected = selected,
@@ -106,7 +111,8 @@ fun NeWorkApp(
                             },
                             icon = {
                                 Icon(
-                                    imageVector = destination.icon,
+                                    imageVector =
+                                        destination.icon,
                                     contentDescription =
                                         stringResource(
                                             destination.labelRes,
@@ -128,11 +134,21 @@ fun NeWorkApp(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = MainDestination.Posts.route,
+            startDestination =
+                MainDestination.Posts.route,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable(MainDestination.Posts.route) {
+            composable(
+                route = MainDestination.Posts.route,
+            ) {
                 PostListRoute(
+                    onPostClick = { postId ->
+                        navController.navigate(
+                            PostDestination.detailsRoute(
+                                postId,
+                            ),
+                        )
+                    },
                     onAddClick = {
                         if (isAuthenticated) {
                             navController.navigate(
@@ -146,31 +162,91 @@ fun NeWorkApp(
                     },
                     onEditClick = { postId ->
                         navController.navigate(
-                            PostDestination.editorRoute(postId),
+                            PostDestination.editorRoute(
+                                postId,
+                            ),
                         )
                     },
                 )
             }
 
-            composable(MainDestination.Events.route) {
-                EventListRoute()
-            }
-
-            composable(MainDestination.Users.route) {
-                UserListRoute()
+            composable(
+                route = MainDestination.Events.route,
+            ) {
+                EventListRoute(
+                    onEventClick = { eventId ->
+                        navController.navigate(
+                            EventDestination.detailsRoute(
+                                eventId,
+                            ),
+                        )
+                    },
+                    onAddClick = {
+                        if (isAuthenticated) {
+                            navController.navigate(
+                                EventDestination.editorRoute(),
+                            )
+                        } else {
+                            navController.navigate(
+                                AuthDestination.SignIn.route,
+                            )
+                        }
+                    },
+                    onEditClick = { eventId ->
+                        navController.navigate(
+                            EventDestination.editorRoute(
+                                eventId,
+                            ),
+                        )
+                    },
+                )
             }
 
             composable(
-                route = PostDestination.EditorRoute,
+                route = MainDestination.Users.route,
+            ) {
+                UserListRoute()
+            }
+            composable(
+                route = PostDestination.DetailsRoute,
                 arguments = listOf(
-                    navArgument(PostDestination.PostIdArg) {
+                    navArgument(
+                        PostDestination.PostIdArg,
+                    ) {
                         type = NavType.LongType
                     },
                 ),
-            ) { backStackEntry ->
-                val postId = backStackEntry.arguments
-                    ?.getLong(PostDestination.PostIdArg)
-                    ?: 0L
+            ) { currentBackStackEntry ->
+                val postId =
+                    currentBackStackEntry.arguments
+                        ?.getLong(
+                            PostDestination.PostIdArg,
+                        )
+                        ?: 0L
+
+                PostDetailsRoute(
+                    postId = postId,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                )
+            }
+            composable(
+                route = PostDestination.EditorRoute,
+                arguments = listOf(
+                    navArgument(
+                        PostDestination.PostIdArg,
+                    ) {
+                        type = NavType.LongType
+                    },
+                ),
+            ) { currentBackStackEntry ->
+                val postId =
+                    currentBackStackEntry.arguments
+                        ?.getLong(
+                            PostDestination.PostIdArg,
+                        )
+                        ?: 0L
 
                 PostEditRoute(
                     postId = postId,
@@ -182,8 +258,61 @@ fun NeWorkApp(
                     },
                 )
             }
+            composable(
+                route = EventDestination.DetailsRoute,
+                arguments = listOf(
+                    navArgument(
+                        EventDestination.EventIdArg,
+                    ) {
+                        type = NavType.LongType
+                    },
+                ),
+            ) { currentBackStackEntry ->
+                val eventId =
+                    currentBackStackEntry.arguments
+                        ?.getLong(
+                            EventDestination.EventIdArg,
+                        )
+                        ?: 0L
 
-            composable(AuthDestination.SignIn.route) {
+                EventDetailsRoute(
+                    eventId = eventId,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                )
+            }
+            composable(
+                route = EventDestination.EditorRoute,
+                arguments = listOf(
+                    navArgument(
+                        EventDestination.EventIdArg,
+                    ) {
+                        type = NavType.LongType
+                    },
+                ),
+            ) { currentBackStackEntry ->
+                val eventId =
+                    currentBackStackEntry.arguments
+                        ?.getLong(
+                            EventDestination.EventIdArg,
+                        )
+                        ?: 0L
+
+                EventEditRoute(
+                    eventId = eventId,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onEventSaved = {
+                        navController.popBackStack()
+                    },
+                )
+            }
+
+            composable(
+                route = AuthDestination.SignIn.route,
+            ) {
                 SignInRoute(
                     onBackClick = {
                         navController.popBackStack()
@@ -209,7 +338,9 @@ fun NeWorkApp(
                 )
             }
 
-            composable(AuthDestination.SignUp.route) {
+            composable(
+                route = AuthDestination.SignUp.route,
+            ) {
                 SignUpRoute(
                     onBackClick = {
                         navController.popBackStack()

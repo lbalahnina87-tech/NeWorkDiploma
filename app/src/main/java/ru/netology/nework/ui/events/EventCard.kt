@@ -37,6 +37,14 @@ import androidx.compose.ui.unit.dp
 import ru.netology.nework.R
 import ru.netology.nework.domain.model.EventType
 import ru.netology.nework.ui.theme.NeWorkTheme
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
 @Composable
 fun EventCard(
@@ -50,14 +58,20 @@ fun EventCard(
     likes: Int,
     participants: Int,
     participatedByMe: Boolean,
+    ownedByMe: Boolean,
     onLikeClick: () -> Unit,
     onShareClick: () -> Unit,
     onParticipantsClick: () -> Unit,
-    onMenuClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit,
     onLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var menuExpanded by remember {
+        mutableStateOf(false)
+    }
     OutlinedCard(
+
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(
@@ -102,11 +116,68 @@ fun EventCard(
                     )
                 }
 
-                IconButton(onClick = onMenuClick) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = stringResource(R.string.event_menu),
-                    )
+                if (ownedByMe) {
+                    Box {
+                        IconButton(
+                            onClick = {
+                                menuExpanded = true
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = stringResource(
+                                    R.string.event_menu,
+                                ),
+                            )
+                        }
+
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = {
+                                menuExpanded = false
+                            },
+                        ) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.edit,
+                                        ),
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = null,
+                                    )
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onEditClick()
+                                },
+                            )
+
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.delete_event,
+                                        ),
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = null,
+                                    )
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onDeleteClick()
+                                },
+                            )
+                        }
+                    }
                 }
             }
 
@@ -228,7 +299,9 @@ private fun EventCardPreview() {
             onLikeClick = {},
             onShareClick = {},
             onParticipantsClick = {},
-            onMenuClick = {},
+            ownedByMe = true,
+            onEditClick = {},
+            onDeleteClick = {},
             onLinkClick = {},
             modifier = Modifier.padding(8.dp),
         )
