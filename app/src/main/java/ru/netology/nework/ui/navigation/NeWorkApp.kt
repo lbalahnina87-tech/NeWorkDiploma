@@ -24,13 +24,16 @@ import ru.netology.nework.ui.auth.AuthViewModel
 import ru.netology.nework.ui.auth.SignInRoute
 import ru.netology.nework.ui.auth.SignUpRoute
 import ru.netology.nework.ui.components.NeWorkTopAppBar
+import ru.netology.nework.ui.events.EventDetailsRoute
 import ru.netology.nework.ui.events.EventEditRoute
 import ru.netology.nework.ui.events.EventListRoute
+import ru.netology.nework.ui.jobs.JobEditRoute
+import ru.netology.nework.ui.posts.PostDetailsRoute
 import ru.netology.nework.ui.posts.PostEditRoute
 import ru.netology.nework.ui.posts.PostListRoute
+import ru.netology.nework.ui.profile.ProfileRoute
+import ru.netology.nework.ui.users.UserDetailsRoute
 import ru.netology.nework.ui.users.UserListRoute
-import ru.netology.nework.ui.events.EventDetailsRoute
-import ru.netology.nework.ui.posts.PostDetailsRoute
 
 @Composable
 fun NeWorkApp(
@@ -52,8 +55,7 @@ fun NeWorkApp(
     val backStackEntry by
     navController.currentBackStackEntryAsState()
 
-    val currentDestination =
-        backStackEntry?.destination
+    val currentDestination = backStackEntry?.destination
 
     val showMainBars = destinations.any { destination ->
         currentDestination
@@ -69,9 +71,15 @@ fun NeWorkApp(
                 NeWorkTopAppBar(
                     isAuthenticated = isAuthenticated,
                     onProfileClick = {
-                        navController.navigate(
-                            AuthDestination.SignIn.route,
-                        )
+                        if (isAuthenticated) {
+                            navController.navigate(
+                                ProfileDestination.Route,
+                            )
+                        } else {
+                            navController.navigate(
+                                AuthDestination.SignIn.route,
+                            )
+                        }
                     },
                     onSignOutClick = {
                         authViewModel.signOut()
@@ -83,13 +91,12 @@ fun NeWorkApp(
             if (showMainBars) {
                 NavigationBar {
                     destinations.forEach { destination ->
-                        val selected =
-                            currentDestination
-                                ?.hierarchy
-                                ?.any { navDestination ->
-                                    navDestination.route ==
-                                            destination.route
-                                } == true
+                        val selected = currentDestination
+                            ?.hierarchy
+                            ?.any { navDestination ->
+                                navDestination.route ==
+                                        destination.route
+                            } == true
 
                         NavigationBarItem(
                             selected = selected,
@@ -111,8 +118,7 @@ fun NeWorkApp(
                             },
                             icon = {
                                 Icon(
-                                    imageVector =
-                                        destination.icon,
+                                    imageVector = destination.icon,
                                     contentDescription =
                                         stringResource(
                                             destination.labelRes,
@@ -134,10 +140,10 @@ fun NeWorkApp(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination =
-                MainDestination.Posts.route,
+            startDestination = MainDestination.Posts.route,
             modifier = Modifier.padding(innerPadding),
         ) {
+            // Список публикаций
             composable(
                 route = MainDestination.Posts.route,
             ) {
@@ -170,6 +176,7 @@ fun NeWorkApp(
                 )
             }
 
+            // Список событий
             composable(
                 route = MainDestination.Events.route,
             ) {
@@ -202,11 +209,48 @@ fun NeWorkApp(
                 )
             }
 
+            // Список пользователей
             composable(
                 route = MainDestination.Users.route,
             ) {
-                UserListRoute()
+                UserListRoute(
+                    onUserClick = { userId ->
+                        navController.navigate(
+                            UserDestination.detailsRoute(
+                                userId,
+                            ),
+                        )
+                    },
+                )
             }
+
+            // Собственный профиль
+            composable(
+                route = ProfileDestination.Route,
+            ) {
+                val userId = authToken?.id ?: 0L
+
+                ProfileRoute(
+                    userId = userId,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onAddJobClick = {
+                        navController.navigate(
+                            JobDestination.editorRoute(),
+                        )
+                    },
+                    onEditJobClick = { jobId ->
+                        navController.navigate(
+                            JobDestination.editorRoute(
+                                jobId,
+                            ),
+                        )
+                    },
+                )
+            }
+
+            // Просмотр публикации
             composable(
                 route = PostDestination.DetailsRoute,
                 arguments = listOf(
@@ -217,12 +261,11 @@ fun NeWorkApp(
                     },
                 ),
             ) { currentBackStackEntry ->
-                val postId =
-                    currentBackStackEntry.arguments
-                        ?.getLong(
-                            PostDestination.PostIdArg,
-                        )
-                        ?: 0L
+                val postId = currentBackStackEntry.arguments
+                    ?.getLong(
+                        PostDestination.PostIdArg,
+                    )
+                    ?: 0L
 
                 PostDetailsRoute(
                     postId = postId,
@@ -231,6 +274,8 @@ fun NeWorkApp(
                     },
                 )
             }
+
+            // Создание или редактирование публикации
             composable(
                 route = PostDestination.EditorRoute,
                 arguments = listOf(
@@ -241,12 +286,11 @@ fun NeWorkApp(
                     },
                 ),
             ) { currentBackStackEntry ->
-                val postId =
-                    currentBackStackEntry.arguments
-                        ?.getLong(
-                            PostDestination.PostIdArg,
-                        )
-                        ?: 0L
+                val postId = currentBackStackEntry.arguments
+                    ?.getLong(
+                        PostDestination.PostIdArg,
+                    )
+                    ?: 0L
 
                 PostEditRoute(
                     postId = postId,
@@ -258,6 +302,8 @@ fun NeWorkApp(
                     },
                 )
             }
+
+            // Просмотр события
             composable(
                 route = EventDestination.DetailsRoute,
                 arguments = listOf(
@@ -268,12 +314,11 @@ fun NeWorkApp(
                     },
                 ),
             ) { currentBackStackEntry ->
-                val eventId =
-                    currentBackStackEntry.arguments
-                        ?.getLong(
-                            EventDestination.EventIdArg,
-                        )
-                        ?: 0L
+                val eventId = currentBackStackEntry.arguments
+                    ?.getLong(
+                        EventDestination.EventIdArg,
+                    )
+                    ?: 0L
 
                 EventDetailsRoute(
                     eventId = eventId,
@@ -282,6 +327,8 @@ fun NeWorkApp(
                     },
                 )
             }
+
+            // Создание или редактирование события
             composable(
                 route = EventDestination.EditorRoute,
                 arguments = listOf(
@@ -292,12 +339,11 @@ fun NeWorkApp(
                     },
                 ),
             ) { currentBackStackEntry ->
-                val eventId =
-                    currentBackStackEntry.arguments
-                        ?.getLong(
-                            EventDestination.EventIdArg,
-                        )
-                        ?: 0L
+                val eventId = currentBackStackEntry.arguments
+                    ?.getLong(
+                        EventDestination.EventIdArg,
+                    )
+                    ?: 0L
 
                 EventEditRoute(
                     eventId = eventId,
@@ -310,6 +356,60 @@ fun NeWorkApp(
                 )
             }
 
+            // Создание или редактирование места работы
+            composable(
+                route = JobDestination.EditorRoute,
+                arguments = listOf(
+                    navArgument(
+                        JobDestination.JobIdArg,
+                    ) {
+                        type = NavType.LongType
+                    },
+                ),
+            ) { currentBackStackEntry ->
+                val jobId = currentBackStackEntry.arguments
+                    ?.getLong(
+                        JobDestination.JobIdArg,
+                    )
+                    ?: 0L
+
+                JobEditRoute(
+                    jobId = jobId,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onSaved = {
+                        navController.popBackStack()
+                    },
+                )
+            }
+
+            // Страница выбранного пользователя
+            composable(
+                route = UserDestination.DetailsRoute,
+                arguments = listOf(
+                    navArgument(
+                        UserDestination.UserIdArg,
+                    ) {
+                        type = NavType.LongType
+                    },
+                ),
+            ) { currentBackStackEntry ->
+                val userId = currentBackStackEntry.arguments
+                    ?.getLong(
+                        UserDestination.UserIdArg,
+                    )
+                    ?: 0L
+
+                UserDetailsRoute(
+                    userId = userId,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                )
+            }
+
+            // Вход
             composable(
                 route = AuthDestination.SignIn.route,
             ) {
@@ -338,6 +438,7 @@ fun NeWorkApp(
                 )
             }
 
+            // Регистрация
             composable(
                 route = AuthDestination.SignUp.route,
             ) {

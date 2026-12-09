@@ -1,34 +1,69 @@
 package ru.netology.nework.ui.users
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import ru.netology.nework.domain.model.User
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import ru.netology.nework.R
+import ru.netology.nework.data.repository.UserRepository
 
-class UserListViewModel : ViewModel() {
+@HiltViewModel
+class UserListViewModel @Inject constructor(
+    private val userRepository: UserRepository,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(
-        UserListUiState(
-            users = initialUsers,
-        ),
+        UserListUiState(),
     )
 
-    val state: StateFlow<UserListUiState> = _state.asStateFlow()
+    val state: StateFlow<UserListUiState> =
+        _state.asStateFlow()
 
-    private companion object {
+    fun loadUsers() {
+        if (_state.value.isLoading) {
+            return
+        }
 
-        val initialUsers = listOf(
-            User(1, "Adison Levin", "jgummerao"),
-            User(2, "Livia Donin", "spinuiury"),
-            User(3, "Lydia Westervelt", "lbragancaox"),
-            User(4, "Kaylynn Mango", "smorrill8l"),
-            User(5, "Leo Lipshutz", "tokenny8q"),
-            User(6, "Vito Dobbs", "afruen83"),
-            User(7, "Dulce Kenter", "thenaughannt"),
-            User(8, "Lydia Levin", "gprends"),
-            User(9, "Ryan Dias", "fsukbhansf2"),
-            User(10, "Charlie Lipshutz", "charlie89"),
-        )
+        viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    isLoading = true,
+                    errorMessageRes = null,
+                )
+            }
+
+            try {
+                val users = userRepository.getUsers()
+
+                _state.update {
+                    it.copy(users = users)
+                }
+            } catch (_: IOException) {
+                _state.update {
+                    it.copy(
+                        errorMessageRes =
+                            R.string.network_error,
+                    )
+                }
+            } catch (_: HttpException) {
+                _state.update {
+                    it.copy(
+                        errorMessageRes =
+                            R.string.users_load_error,
+                    )
+                }
+            } finally {
+                _state.update {
+                    it.copy(isLoading = false)
+                }
+            }
+        }
     }
 }

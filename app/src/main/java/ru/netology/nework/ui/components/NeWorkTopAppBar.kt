@@ -26,21 +26,41 @@ fun NeWorkTopAppBar(
     TopAppBar(
         modifier = modifier,
         title = {
-            Text(text = stringResource(R.string.app_name))
+            Text(
+                text = stringResource(
+                    R.string.app_name,
+                ),
+            )
         },
         actions = {
+            IconButton(
+                onClick = onProfileClick,
+            ) {
+                Icon(
+                    imageVector =
+                        Icons.Default.AccountCircle,
+                    contentDescription =
+                        stringResource(
+                            if (isAuthenticated) {
+                                R.string.open_profile
+                            } else {
+                                R.string.sign_in
+                            },
+                        ),
+                )
+            }
+
             if (isAuthenticated) {
-                IconButton(onClick = onSignOutClick) {
+                IconButton(
+                    onClick = onSignOutClick,
+                ) {
                     Icon(
-                        imageVector = Icons.Default.Logout,
-                        contentDescription = stringResource(R.string.sign_out),
-                    )
-                }
-            } else {
-                IconButton(onClick = onProfileClick) {
-                    Icon(
-                        imageVector = Icons.Default.AccountCircle,
-                        contentDescription = stringResource(R.string.sign_in),
+                        imageVector =
+                            Icons.Default.Logout,
+                        contentDescription =
+                            stringResource(
+                                R.string.sign_out,
+                            ),
                     )
                 }
             }

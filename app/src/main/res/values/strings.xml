@@ -109,4 +109,43 @@
 
     <string name="post_details">Публикация</string>
     <string name="post_not_found">Публикация не найдена</string>
+
+    <string name="users_load_error">Не удалось загрузить пользователей</string>
+
+    <string name="user_profile">Профиль пользователя</string>
+    <string name="user_not_found">Пользователь не найден</string>
+    <string name="user_load_error">Не удалось загрузить пользователя</string>
+
+    <string name="jobs">Места работы</string>
+    <string name="jobs_empty">Информация о работе не указана</string>
+    <string name="jobs_load_error">Не удалось загрузить места работы</string>
+    <string name="works_now">по настоящее время</string>
+    <string name="job_period">%1$s — %2$s</string>
+    <string name="job_link_open_error">Не удалось открыть ссылку компании</string>
+
+    <string name="user_avatar">Аватар пользователя %1$s</string>
+
+    <string name="my_profile">Мой профиль</string>
+
+    <string name="job_new_title">Новое место работы</string>
+    <string name="job_edit_title">Редактирование работы</string>
+    <string name="job_company">Компания</string>
+    <string name="job_position">Должность</string>
+    <string name="job_start_date">Дата начала</string>
+    <string name="job_finish_date">Дата окончания</string>
+    <string name="job_link">Ссылка на компанию</string>
+    <string name="job_date_hint">дд.мм.гггг</string>
+    <string name="job_required_field">Заполните поле</string>
+    <string name="job_invalid_date">Введите дату в формате дд.мм.гггг</string>
+    <string name="job_invalid_link">Ссылка должна начинаться с http:// или https://</string>
+    <string name="job_save">Сохранить</string>
+    <string name="job_load_error">Не удалось загрузить место работы</string>
+    <string name="job_save_error">Не удалось сохранить место работы</string>
+    <string name="job_add">Добавить работу</string>
+    <string name="job_edit">Изменить</string>
+    <string name="job_delete">Удалить</string>
+    <string name="job_delete_title">Удалить место работы?</string>
+    <string name="job_delete_message">Это действие нельзя отменить</string>
+    <string name="job_cancel">Отмена</string>
+    <string name="link_open_error">Не удалось открыть ссылку</string>
 </resources>
