@@ -66,7 +66,7 @@ fun NeWorkApp(
                     isAuthenticated = isAuthenticated,
                     onProfileClick = {
                         navController.navigate(
-                            PostDestination.editorRoute(),
+                            AuthDestination.SignIn.route,
                         )
                     },
                     onSignOutClick = {

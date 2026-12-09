@@ -16,4 +16,6 @@ data class Event(
     val likedByMe: Boolean = false,
     val likes: Int = 0,
     val participants: Int = 0,
+    val participatedByMe: Boolean = false,
+    val ownedByMe: Boolean = false,
 )

@@ -12,6 +12,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import ru.netology.nework.data.remote.PostApi
 import ru.netology.nework.data.local.AuthTokenStorage
 import ru.netology.nework.data.remote.AuthApi
+import ru.netology.nework.data.remote.EventApi
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -83,5 +84,13 @@ object NetworkModule {
         retrofit: Retrofit,
     ): PostApi {
         return retrofit.create(PostApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideEventApi(
+        retrofit: Retrofit,
+    ): EventApi {
+        return retrofit.create(EventApi::class.java)
     }
 }

@@ -22,6 +22,11 @@
     <string name="event_participants">Участники события</string>
     <string name="event_online">Online</string>
     <string name="event_offline">Offline</string>
+    <string name="events_load_error">Не удалось загрузить события</string>
+    <string name="sign_in_to_participate">Чтобы участвовать в событии, войдите в аккаунт</string>
+    <string name="participation_update_error">Не удалось изменить участие в событии</string>
+    <string name="share_event">Поделиться событием</string>
+    <string name="event_link_open_error">Не удалось открыть ссылку</string>
     <string name="users_empty">Пользователей пока нет</string>
 
     <string name="sign_in">Вход</string>

@@ -49,6 +49,7 @@ fun EventCard(
     likedByMe: Boolean,
     likes: Int,
     participants: Int,
+    participatedByMe: Boolean,
     onLikeClick: () -> Unit,
     onShareClick: () -> Unit,
     onParticipantsClick: () -> Unit,
@@ -183,13 +184,21 @@ fun EventCard(
                         contentDescription = stringResource(
                             R.string.event_participants,
                         ),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = if (participatedByMe) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
                 }
 
                 Text(
                     text = participants.toString(),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = if (participatedByMe) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
             }
         }
@@ -215,6 +224,7 @@ private fun EventCardPreview() {
             likedByMe = true,
             likes = 2,
             participants = 2,
+            participatedByMe = true,
             onLikeClick = {},
             onShareClick = {},
             onParticipantsClick = {},

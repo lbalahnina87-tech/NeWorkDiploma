@@ -1,74 +1,168 @@
 package ru.netology.nework.ui.events
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import ru.netology.nework.R
+import ru.netology.nework.data.repository.EventRepository
 import ru.netology.nework.domain.model.Event
-import ru.netology.nework.domain.model.EventType
 
-class EventViewModel : ViewModel() {
+@HiltViewModel
+class EventViewModel @Inject constructor(
+    private val eventRepository: EventRepository,
+) : ViewModel() {
 
-    private val _state = MutableStateFlow(
-        EventListUiState(
-            events = initialEvents,
-        ),
-    )
-
+    private val _state = MutableStateFlow(EventListUiState())
     val state: StateFlow<EventListUiState> = _state.asStateFlow()
 
+    private val pendingLikeEventIds = mutableSetOf<Long>()
+    private val pendingParticipationEventIds = mutableSetOf<Long>()
+
+    fun loadEvents() {
+        if (_state.value.isLoading) {
+            return
+        }
+
+        viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    isLoading = true,
+                    errorMessageRes = null,
+                )
+            }
+
+            try {
+                val events = eventRepository.getEvents()
+
+                _state.update {
+                    it.copy(events = events)
+                }
+            } catch (_: IOException) {
+                _state.update {
+                    it.copy(errorMessageRes = R.string.network_error)
+                }
+            } catch (_: HttpException) {
+                _state.update {
+                    it.copy(errorMessageRes = R.string.events_load_error)
+                }
+            } finally {
+                _state.update {
+                    it.copy(isLoading = false)
+                }
+            }
+        }
+    }
+
     fun toggleLike(eventId: Long) {
+        val event = findEvent(eventId) ?: return
+
+        if (!pendingLikeEventIds.add(eventId)) {
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                val updatedEvent = if (event.likedByMe) {
+                    eventRepository.unlikeEvent(eventId)
+                } else {
+                    eventRepository.likeEvent(eventId)
+                }
+
+                replaceEvent(updatedEvent)
+            } catch (exception: HttpException) {
+                _state.update {
+                    it.copy(
+                        actionErrorMessageRes =
+                            if (exception.code() == 401) {
+                                R.string.sign_in_to_like
+                            } else {
+                                R.string.like_update_error
+                            },
+                    )
+                }
+            } catch (_: IOException) {
+                _state.update {
+                    it.copy(
+                        actionErrorMessageRes = R.string.like_update_error,
+                    )
+                }
+            } finally {
+                pendingLikeEventIds.remove(eventId)
+            }
+        }
+    }
+
+    fun toggleParticipation(eventId: Long) {
+        val event = findEvent(eventId) ?: return
+
+        if (!pendingParticipationEventIds.add(eventId)) {
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                val updatedEvent = if (event.participatedByMe) {
+                    eventRepository.unparticipate(eventId)
+                } else {
+                    eventRepository.participate(eventId)
+                }
+
+                replaceEvent(updatedEvent)
+            } catch (exception: HttpException) {
+                _state.update {
+                    it.copy(
+                        actionErrorMessageRes =
+                            if (exception.code() == 401) {
+                                R.string.sign_in_to_participate
+                            } else {
+                                R.string.participation_update_error
+                            },
+                    )
+                }
+            } catch (_: IOException) {
+                _state.update {
+                    it.copy(
+                        actionErrorMessageRes =
+                            R.string.participation_update_error,
+                    )
+                }
+            } finally {
+                pendingParticipationEventIds.remove(eventId)
+            }
+        }
+    }
+
+    fun consumeActionError() {
+        _state.update {
+            it.copy(actionErrorMessageRes = null)
+        }
+    }
+
+    private fun findEvent(eventId: Long): Event? {
+        return _state.value.events.firstOrNull { event ->
+            event.id == eventId
+        }
+    }
+
+    private fun replaceEvent(updatedEvent: Event) {
         _state.update { currentState ->
             currentState.copy(
                 events = currentState.events.map { event ->
-                    if (event.id == eventId) {
-                        val newLikedByMe = !event.likedByMe
-
-                        event.copy(
-                            likedByMe = newLikedByMe,
-                            likes = if (newLikedByMe) {
-                                event.likes + 1
-                            } else {
-                                (event.likes - 1).coerceAtLeast(0)
-                            },
-                        )
+                    if (event.id == updatedEvent.id) {
+                        updatedEvent
                     } else {
                         event
                     }
                 },
             )
         }
-    }
-
-    private companion object {
-
-        val initialEvents = listOf(
-            Event(
-                id = 1,
-                author = "Lydia Westervelt",
-                published = "11.05.22 11:21",
-                type = EventType.OFFLINE,
-                eventDate = "16.05.22 12:00",
-                content = "Приглашаю провести уютный вечер за увлекательными играми! " +
-                        "У нас есть несколько вариантов настолок, подходящих для любой компании.",
-                link = "https://m2.material.io/components/cards",
-                likedByMe = true,
-                likes = 2,
-                participants = 2,
-            ),
-            Event(
-                id = 2,
-                author = "Adison Levin",
-                published = "21.08.22 14:23",
-                type = EventType.ONLINE,
-                eventDate = "28.08.22 19:00",
-                content = "Приглашаем вас на увлекательную лекцию о том, " +
-                        "как правильно дрессировать котиков!",
-                likedByMe = false,
-                likes = 0,
-                participants = 0,
-            ),
-        )
     }
 }
