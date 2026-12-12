@@ -112,6 +112,8 @@ fun PostListScreen(
                             author = post.author,
                             published = post.published,
                             content = post.content,
+                            link = post.link,
+                            attachment = post.attachment,
                             likedByMe = post.likedByMe,
                             likes = post.likes,
                             ownedByMe = post.ownedByMe,

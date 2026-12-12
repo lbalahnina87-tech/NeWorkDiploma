@@ -5,6 +5,8 @@ data class Post(
     val author: String,
     val published: String,
     val content: String,
+    val link: String? = null,
+    val attachment: Attachment? = null,
     val likedByMe: Boolean = false,
     val likes: Int = 0,
     val ownedByMe: Boolean = false,

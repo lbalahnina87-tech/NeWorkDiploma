@@ -100,6 +100,7 @@ fun EventListScreen(
                             eventDate = event.eventDate,
                             content = event.content,
                             link = event.link,
+                            attachment = event.attachment,
                             likedByMe = event.likedByMe,
                             likes = event.likes,
                             participants = event.participants,

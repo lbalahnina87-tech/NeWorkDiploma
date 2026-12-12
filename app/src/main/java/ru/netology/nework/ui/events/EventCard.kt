@@ -45,6 +45,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import ru.netology.nework.domain.model.Attachment
+import ru.netology.nework.ui.components.MediaAttachment
 
 @Composable
 fun EventCard(
@@ -54,6 +56,7 @@ fun EventCard(
     eventDate: String,
     content: String,
     link: String?,
+    attachment: Attachment?,
     likedByMe: Boolean,
     likes: Int,
     participants: Int,
@@ -214,7 +217,14 @@ fun EventCard(
                     textDecoration = TextDecoration.Underline,
                 )
             }
-
+            attachment?.let { media ->
+                MediaAttachment(
+                    attachment = media,
+                    modifier = Modifier.padding(
+                        top = 16.dp,
+                    ),
+                )
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -292,6 +302,7 @@ private fun EventCardPreview() {
             content = "Приглашаю провести уютный вечер за увлекательными играми! " +
                     "У нас есть несколько вариантов настолок, подходящих для любой компании.",
             link = "https://m2.material.io/components/cards",
+            attachment = null,
             likedByMe = true,
             likes = 2,
             participants = 2,

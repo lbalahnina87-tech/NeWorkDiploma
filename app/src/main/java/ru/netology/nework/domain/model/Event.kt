@@ -13,6 +13,7 @@ data class Event(
     val eventDate: String,
     val content: String,
     val link: String? = null,
+    val attachment: Attachment? = null,
     val likedByMe: Boolean = false,
     val likes: Int = 0,
     val participants: Int = 0,

@@ -40,12 +40,17 @@ import androidx.compose.ui.unit.dp
 import ru.netology.nework.R
 import ru.netology.nework.ui.theme.NeWorkTheme
 import androidx.compose.material.icons.filled.Edit
+import ru.netology.nework.domain.model.Attachment
+import ru.netology.nework.ui.components.ExternalLinkText
+import ru.netology.nework.ui.components.MediaAttachment
 
 @Composable
 fun PostCard(
     author: String,
     published: String,
     content: String,
+    link: String?,
+    attachment: Attachment?,
     likedByMe: Boolean,
     likes: Int,
     ownedByMe: Boolean,
@@ -119,12 +124,10 @@ fun PostCard(
                             },
                         ) {
                             Icon(
-                                imageVector =
-                                    Icons.Default.MoreVert,
-                                contentDescription =
-                                    stringResource(
-                                        R.string.post_menu,
-                                    ),
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = stringResource(
+                                    R.string.post_menu,
+                                ),
                             )
                         }
 
@@ -134,52 +137,45 @@ fun PostCard(
                                 menuExpanded = false
                             },
                         ) {
-                            DropdownMenu(
-                                expanded = menuExpanded,
-                                onDismissRequest = {
-                                    menuExpanded = false
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.edit,
+                                        ),
+                                    )
                                 },
-                            ) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = stringResource(
-                                                R.string.edit,
-                                            ),
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Default.Edit,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        onEditClick()
-                                    },
-                                )
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = null,
+                                    )
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onEditClick()
+                                },
+                            )
 
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = stringResource(
-                                                R.string.delete_post,
-                                            ),
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Default.Delete,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        onDeleteClick()
-                                    },
-                                )
-                            }
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.delete_post,
+                                        ),
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = null,
+                                    )
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onDeleteClick()
+                                },
+                            )
                         }
                     }
                 }
@@ -190,6 +186,20 @@ fun PostCard(
                 modifier = Modifier.padding(top = 16.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (!link.isNullOrBlank()) {
+                ExternalLinkText(
+                    link = link,
+                )
+            }
+
+            attachment?.let { media ->
+                MediaAttachment(
+                    attachment = media,
+                    modifier = Modifier.padding(
+                        top = 16.dp,
+                    ),
+                )
+            }
 
             Row(
                 modifier = Modifier
@@ -280,6 +290,8 @@ private fun PostCardPreview() {
             content = "Шляпа — это головной убор, который " +
                     "носили в Древней Греции. В наше время " +
                     "шляпы носят для защиты от солнца.",
+            link = "https://netology.ru",
+            attachment = null,
             likedByMe = true,
             likes = 1500,
             ownedByMe = true,

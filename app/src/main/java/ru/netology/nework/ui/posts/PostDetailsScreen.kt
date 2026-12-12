@@ -149,6 +149,8 @@ private fun PostDetailsContent(
                         author = post.author,
                         published = post.published,
                         content = post.content,
+                        link = post.link,
+                        attachment = post.attachment,
                         likedByMe = post.likedByMe,
                         likes = post.likes,
 

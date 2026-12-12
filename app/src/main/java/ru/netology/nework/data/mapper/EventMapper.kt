@@ -12,6 +12,7 @@ fun EventDto.toDomain(): Event {
         eventDate = datetime.toEventDisplayDate(),
         content = content,
         link = link,
+        attachment = attachment?.toDomain(),
         likedByMe = likedByMe,
         likes = likeOwnerIds.size,
         participants = participantsIds.size,
@@ -21,10 +22,11 @@ fun EventDto.toDomain(): Event {
 }
 
 private fun String.toEventDisplayDate(): String {
-    val isIsoDate = length >= 16 &&
-            getOrNull(4) == '-' &&
-            getOrNull(7) == '-' &&
-            getOrNull(10) == 'T'
+    val isIsoDate =
+        length >= 16 &&
+                getOrNull(4) == '-' &&
+                getOrNull(7) == '-' &&
+                getOrNull(10) == 'T'
 
     if (!isIsoDate) {
         return this

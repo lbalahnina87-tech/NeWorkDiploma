@@ -56,8 +56,16 @@ fun PostDetailsRoute(
 
                         putExtra(
                             Intent.EXTRA_TEXT,
-                            "${post.author}\n\n" +
-                                    post.content,
+                            buildString {
+                                append(post.author)
+                                append("\n\n")
+                                append(post.content)
+
+                                if (!post.link.isNullOrBlank()) {
+                                    append("\n\n")
+                                    append(post.link)
+                                }
+                            },
                         )
                     }
 

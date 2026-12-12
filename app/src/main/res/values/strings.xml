@@ -149,4 +149,9 @@
     <string name="job_cancel">Отмена</string>
     <string name="link_open_error">Не удалось открыть ссылку</string>
     <string name="job_delete_error">Не удалось удалить место работы</string>
+
+    <string name="attachment_image">Изображение во вложении</string>
+    <string name="open_video">Открыть видео</string>
+    <string name="open_audio">Открыть аудио</string>
+    <string name="media_open_error">Не удалось открыть медиавложение</string>
 </resources>

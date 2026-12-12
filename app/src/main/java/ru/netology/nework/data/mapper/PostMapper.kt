@@ -9,6 +9,8 @@ fun PostDto.toDomain(): Post {
         author = author,
         published = published.toDisplayDate(),
         content = content,
+        link = link,
+        attachment = attachment?.toDomain(),
         likedByMe = likedByMe,
         likes = likeOwnerIds.size,
         ownedByMe = ownedByMe,
@@ -16,10 +18,11 @@ fun PostDto.toDomain(): Post {
 }
 
 private fun String.toDisplayDate(): String {
-    val isIsoDate = length >= 16 &&
-            getOrNull(4) == '-' &&
-            getOrNull(7) == '-' &&
-            getOrNull(10) == 'T'
+    val isIsoDate =
+        length >= 16 &&
+                getOrNull(4) == '-' &&
+                getOrNull(7) == '-' &&
+                getOrNull(10) == 'T'
 
     return if (isIsoDate) {
         val year = substring(0, 4)
