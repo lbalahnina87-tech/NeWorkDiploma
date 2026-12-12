@@ -227,11 +227,26 @@ fun NeWorkApp(
             // Собственный профиль
             composable(
                 route = ProfileDestination.Route,
-            ) {
+            ) { profileBackStackEntry ->
                 val userId = authToken?.id ?: 0L
+
+                val jobsChanged by profileBackStackEntry
+                    .savedStateHandle
+                    .getStateFlow(
+                        JobDestination.JobsChangedResult,
+                        false,
+                    )
+                    .collectAsStateWithLifecycle()
 
                 ProfileRoute(
                     userId = userId,
+                    refreshJobs = jobsChanged,
+                    onJobsRefreshed = {
+                        profileBackStackEntry
+                            .savedStateHandle[
+                            JobDestination.JobsChangedResult
+                        ] = false
+                    },
                     onBackClick = {
                         navController.popBackStack()
                     },
@@ -242,12 +257,11 @@ fun NeWorkApp(
                     },
                     onEditJobClick = { jobId ->
                         navController.navigate(
-                            JobDestination.editorRoute(
-                                jobId,
-                            ),
+                            JobDestination.editorRoute(jobId),
                         )
                     },
                 )
+
             }
 
             // Просмотр публикации
@@ -379,6 +393,14 @@ fun NeWorkApp(
                         navController.popBackStack()
                     },
                     onSaved = {
+                        navController
+                            .previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set(
+                                JobDestination.JobsChangedResult,
+                                true,
+                            )
+
                         navController.popBackStack()
                     },
                 )

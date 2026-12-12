@@ -6,6 +6,8 @@ object JobDestination {
 
     const val EditorRoute = "job/edit/{$JobIdArg}"
 
+    const val JobsChangedResult = "jobsChanged"
+
     fun editorRoute(jobId: Long = 0L): String {
         return "job/edit/$jobId"
     }

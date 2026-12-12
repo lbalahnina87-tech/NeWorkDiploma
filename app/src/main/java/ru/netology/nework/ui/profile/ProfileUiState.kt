@@ -10,4 +10,5 @@ data class ProfileUiState(
     val isJobsLoading: Boolean = false,
     val userErrorMessageRes: Int? = null,
     val jobsErrorMessageRes: Int? = null,
+    val actionErrorMessageRes: Int? = null,
 )

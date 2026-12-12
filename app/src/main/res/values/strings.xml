@@ -148,4 +148,5 @@
     <string name="job_delete_message">Это действие нельзя отменить</string>
     <string name="job_cancel">Отмена</string>
     <string name="link_open_error">Не удалось открыть ссылку</string>
+    <string name="job_delete_error">Не удалось удалить место работы</string>
 </resources>

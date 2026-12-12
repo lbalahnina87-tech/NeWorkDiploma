@@ -143,11 +143,15 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun deleteJob(jobId: Long) {
+        if (_state.value.isJobsLoading) {
+            return
+        }
+
         viewModelScope.launch {
             _state.update {
                 it.copy(
                     isJobsLoading = true,
-                    jobsErrorMessageRes = null,
+                    actionErrorMessageRes = null,
                 )
             }
 
@@ -157,28 +161,32 @@ class ProfileViewModel @Inject constructor(
                 val jobs = jobRepository.getMyJobs()
 
                 _state.update {
-                    it.copy(
-                        jobs = jobs,
-                        isJobsLoading = false,
-                    )
+                    it.copy(jobs = jobs)
                 }
-            } catch (exception: IOException) {
+            } catch (_: IOException) {
                 _state.update {
                     it.copy(
-                        isJobsLoading = false,
-                        jobsErrorMessageRes =
-                            R.string.jobs_load_error,
+                        actionErrorMessageRes =
+                            R.string.job_delete_error,
                     )
                 }
-            } catch (exception: HttpException) {
+            } catch (_: HttpException) {
                 _state.update {
                     it.copy(
-                        isJobsLoading = false,
-                        jobsErrorMessageRes =
-                            R.string.jobs_load_error,
+                        actionErrorMessageRes =
+                            R.string.job_delete_error,
                     )
+                }
+            } finally {
+                _state.update {
+                    it.copy(isJobsLoading = false)
                 }
             }
+        }
+    }
+    fun consumeActionError() {
+        _state.update {
+            it.copy(actionErrorMessageRes = null)
         }
     }
 }

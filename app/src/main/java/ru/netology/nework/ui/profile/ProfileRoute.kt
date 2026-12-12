@@ -19,9 +19,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.netology.nework.R
 
+
 @Composable
 fun ProfileRoute(
     userId: Long,
+    refreshJobs: Boolean,
+    onJobsRefreshed: () -> Unit,
     onBackClick: () -> Unit,
     onAddJobClick: () -> Unit,
     onEditJobClick: (Long) -> Unit,
@@ -29,7 +32,18 @@ fun ProfileRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    
+    LaunchedEffect(state.actionErrorMessageRes) {
+        state.actionErrorMessageRes?.let { messageRes ->
+            Toast.makeText(
+                context,
+                messageRes,
+                Toast.LENGTH_LONG,
+            ).show()
 
+            viewModel.consumeActionError()
+        }
+    }
     val linkOpenErrorText = stringResource(
         R.string.link_open_error,
     )
@@ -41,7 +55,12 @@ fun ProfileRoute(
     LaunchedEffect(userId) {
         viewModel.loadProfile(userId)
     }
-
+    LaunchedEffect(refreshJobs) {
+        if (refreshJobs) {
+            viewModel.refreshJobs()
+            onJobsRefreshed()
+        }
+    }
     ProfileScreen(
         state = state,
         onBackClick = onBackClick,
